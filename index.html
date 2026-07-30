@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Turtle Animation</title>
+    <!-- Stylish Font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+        .signature {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            font-family: 'Pacifico', cursive;
+            font-size: 36px;
+            user-select: none;
+            /* Rainbow Gradient Effect */
+            background: linear-gradient(
+                to right, 
+                #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s linear infinite;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes rainbow {
+            to {
+                background-position: 200% center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="heartCanvas"></canvas>
+    <div class="signature">Suhani</div>
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        const colors = ["red", "blue", "lime", "yellow", "cyan", "magenta", "orange", "pink"];
+        const totalPoints = 120;
+        let currentPoint = 0;
+
+        function draw() {
+            if (currentPoint >= totalPoints) return;
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const angle = currentPoint * (Math.PI * 2) / totalPoints;
+
+            const tx = 16 * Math.pow(Math.sin(angle), 3) * 15;
+            const ty = (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * 15;
+
+            const startX = cx;
+            const startY = cy - 40;
+            const endX = cx + tx;
+            const endY = cy - ty;
+
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+
+            for (let i = 0; i < 8; i++) {
+                const burstAngle = i * (Math.PI * 2) / 8;
+                const bx = endX + Math.cos(burstAngle) * 6;
+                const by = endY + Math.sin(burstAngle) * 6;
+                
+                ctx.beginPath();
+                ctx.moveTo(endX, endY);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+            }
+
+            currentPoint++;
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
